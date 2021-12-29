@@ -24,6 +24,36 @@ public static string GetTypeAbrv(NodeType type)
 
 Private and protected fields **and properties** should use `_underscoredCamelCase`. 
 Local variables and arguments should use `lowercase` or `lower_snake_case`(for more complex names).
+```csharp
+// GameAgent.cs
+public abstract class GameAgent
+{
+    protected Game _game;
+    public string Name { get; set; }
+    public GameEngine.Player Player { get; protected set; }
+    public PlayerType Type { get; protected set; }
+    public Color BaseColor { get; set; }
+    protected void ExecuteAction(GameEngine.Action action)
+    {
+        _game.AgentExecute(this, action);
+    }
+    protected void ExecuteImplied()
+    {
+        _game.AgentExecuteImplied(this);
+    }
+    public GameAgent(Game game, string name, PlayerType type, GameEngine.Player player)
+    {
+        this._game = game;
+        this.Name = name;
+        this.Player = player;
+        this.Type = type;
+        if (player.ID >= Game.PlayerColors.Length)
+            BaseColor = Game.PlayerColors.Last();
+        else
+            BaseColor = Game.PlayerColors[player.ID];
+    }
+}
+```
 Constants and Enum values should use `UPPER_SNAKE_CASE`. Do note that "constants" needn't be declared with `const` - some `public readonly static` members are considered to be constants.
 ```csharp
 // NodeType.cs

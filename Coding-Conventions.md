@@ -114,8 +114,33 @@ Make use of LINQ, IEnumerable methods, pattern matching, and other C#-specific f
 
 Godot's API was designed with interacting with its built-in scripting language (GDScript) in mind. GDScript is a scripting language with conventions that differ greatly from those seen in C#. Some things (like custom Resources and some advanced Export functionality) don't work very well with C#. 
 
+When using `CallDeferred` or `Connect`, use the `nameof` keyword to avoid potential errors and make refactoring easier: 
+
+```csharp
+//
+CallDeferred(nameof(DequeDeferred));
+//
+_area.Connect("mouse_entered", this, nameof(MouseEntered));
+```
+
+When using `GetNode<>`, use full paths. Install the Godot Extension to get automatic path completion in-editor:
+```
+// The paths were auto-completed by the extension, only the last name was necessarily unique.
+_playerPoints.Add(GetNode<Label>("CanvasLayer/GameUIRoot/HBoxContainer/MainInfoContainer/Player1Container/Player1StatusContainer/PointsContainer/PointsPlayer1"));
+		_playerPoints.Add(GetNode<Label>("CanvasLayer/GameUIRoot/HBoxContainer/MainInfoContainer/Player2Container/Player2StatusContainer/PointsContainer/PointsPlayer2"));
+		_playerPoints.Add(GetNode<Label>("CanvasLayer/GameUIRoot/HBoxContainer/MainInfoContainer/Player3Container/Player3StatusContainer/PointsContainer/PointsPlayer3"));
+		_playerPoints.Add(GetNode<Label>("CanvasLayer/GameUIRoot/HBoxContainer/MainInfoContainer/Player4Container/Player4StatusContainer/PointsContainer/PointsPlayer4"));
+		_playerPoints.Add(GetNode<Label>("CanvasLayer/GameUIRoot/HBoxContainer/MainInfoContainer/Player5Container/Player4StatusContainer/PointsContainer/PointsPlayer5"));
+```
+
+
+
 # Performance
 
-## File reading
+## DON'T BLOCK THE MAIN THREAD
 
-Don't load files (and preferably, don't interact with the filesystem at all) on the main thread. You may use `ThreadPool` or other methods (See C# documentation) 
+Don't load files (and preferably, don't interact with the filesystem at all) on the main thread. Same goes for any long-running tasks, but especially IO as it can be extremely inconsistent. Remember: Some people still use spinny drives! You may use `ThreadPool` or other methods (See C# documentation) to get multithreading. 
+
+## Don't `_Process` more than it's strictly necessary.
+
+Running anything in `_Process` causes it to be run every frame, even simple operations can quickly start to create a noticeable slowdown. Consider using callbacks, hooks, and pre-computing as much as you can up-front.

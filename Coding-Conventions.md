@@ -21,7 +21,7 @@ public static string GetTypeAbrv(NodeType type)
 
 
 ## Naming
-
+Unless stated otherwise  (read on), all names should default to `PascalCase`.
 Private and protected fields **and properties** should use `_underscoredCamelCase`. 
 Local variables and arguments should use `lowercase` or `lower_snake_case`(for more complex names).
 ```csharp

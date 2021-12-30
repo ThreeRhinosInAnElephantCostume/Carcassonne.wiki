@@ -115,9 +115,9 @@ public void AddNode(InternalNode n, bool addconnections = true)
 
 Note that in case of `AddConnection` adding a null connection could cause a fault in a completely unrelated routine, potentially after many moves and minutes of gameplay. 
 
-### serializable enums
+### Serializable enums
 
-enums that are meant to be serialized should have a value of `ERR=0`, the presence of which should trigger an assertion failure. This makes various serialization/deserialization easier to catch. A similar principle can be applied to whole classes and structs.
+Enums that are meant to be serialized should have a value of `ERR=0`, the presence of which should trigger an assertion failure. This makes various serialization/deserialization errors easier to catch. A similar principle can be applied to whole classes and structs.
 
 ### User input
 
@@ -169,8 +169,11 @@ _playerPoints.Add(GetNode<Label>("CanvasLayer/GameUIRoot/HBoxContainer/MainInfoC
 
 ## DON'T BLOCK THE MAIN THREAD
 
-Don't load files (and preferably, don't interact with the filesystem at all) on the main thread. Same goes for any long-running tasks, but especially IO as it can be extremely inconsistent. Remember: Some people still use spinny drives! You may use `ThreadPool` or other methods (See C# documentation) to get multithreading. 
+The most important metric of your code's performance is frames-per-second. The best way to limit your code's impact on the main thread is to run it on a different thread. Remember that a lot of thread management can be abstracted away by `ThreadPool`. 
 
-## Don't `_Process` more than it's strictly necessary.
+## Filesystem is slow
+Don't load files (and preferably, don't interact with the filesystem at all) on the main thread. IO operations 3+ orders of magnitude longer than regular memory reads, sometimes spiking by another couple of orders. Remember: Some people still use spinny drives! 
 
-Running anything in `_Process` causes it to be run every frame, even simple operations can quickly start to create a noticeable slowdown. Consider using callbacks, hooks, and pre-computing as much as you can up-front.
+## Don't `_Process` more than it's strictly necessary
+
+Consider using callbacks, hooks, and pre-computing as much as you can up-front. Ruining performance by overusing `_Process` is a death by a thousand cuts: Once it becomes an issue, every entity using `_Process` is partially responsible, thus necessitating massive rewrites. 

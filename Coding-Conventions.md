@@ -172,7 +172,7 @@ _playerPoints.Add(GetNode<Label>("CanvasLayer/GameUIRoot/HBoxContainer/MainInfoC
 The most important metric of your code's performance is frames-per-second. The best way to limit your code's impact on the main thread is to run it on a different thread. Remember that a lot of thread management can be abstracted away by `ThreadPool`. 
 
 ## Filesystem is slow
-Don't load files (and preferably, don't interact with the filesystem at all) on the main thread. IO operations 3+ orders of magnitude longer than regular memory reads, sometimes spiking by another couple of orders. Remember: Some people still use spinny drives! 
+Don't load files (and preferably, don't interact with the filesystem at all) on the main thread. IO operations are 3+ orders of magnitude shorter than regular memory reads, sometimes spiking by another couple of orders. Remember: Some people still use spinny drives! 
 
 ## Don't `_Process` more than it's strictly necessary
 
